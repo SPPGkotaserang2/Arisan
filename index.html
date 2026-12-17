@@ -1175,6 +1175,8 @@
           : [Number(group.myTurnRound) || 1],
         totalRounds
       );
+      const slotCount = myTurnRounds.length;
+      const effectiveIuran = iuran * slotCount;
       const firstMyTurn = myTurnRounds[0];
       const currRound = Math.min(Math.max(0, Number(group.currentRound) ?? 0), totalRounds);
 
@@ -1195,26 +1197,28 @@
         ? countRoundsBeforeMyTurn
         : Math.min(currRound, countRoundsBeforeMyTurn);
 
-      const preWinBalance = activeRoundsBeforeTurn * iuran;
-      const maxPreWinBalance = countRoundsBeforeMyTurn * iuran;
+      const preWinBalance = activeRoundsBeforeTurn * effectiveIuran;
+      const maxPreWinBalance = countRoundsBeforeMyTurn * effectiveIuran;
 
       // Putaran yang BUKAN giliran Aku dan berada setelah firstMyTurn dihitung sebagai Bon Kewajiban
       const roundsAfterFirstWin = rounds.filter(
         (p) => p.round > firstMyTurn && !myTurnRounds.includes(p.round)
       );
       const totalRoundsAfterFirstWin = roundsAfterFirstWin.length;
-      const initialBonAfterWin = totalRoundsAfterFirstWin * iuran;
+      const initialBonAfterWin = totalRoundsAfterFirstWin * effectiveIuran;
 
       const paidRoundsAfterFirstWin = roundsAfterFirstWin.filter((p) => Boolean(p.paidByMe)).length;
       const unpaidRoundsAfterFirstWin = Math.max(0, totalRoundsAfterFirstWin - paidRoundsAfterFirstWin);
-      const paidBonAmount = paidRoundsAfterFirstWin * iuran;
+      const paidBonAmount = paidRoundsAfterFirstWin * effectiveIuran;
 
-      const projectedRemainingBon = unpaidRoundsAfterFirstWin * iuran;
+      const projectedRemainingBon = unpaidRoundsAfterFirstWin * effectiveIuran;
       const activeBonMinus = hasWonByCurrentRound ? -projectedRemainingBon : 0;
 
       return {
         totalRounds,
         iuran,
+        slotCount,
+        effectiveIuran,
         potAmount,
         myTurnRounds,
         myTurn: firstMyTurn,
@@ -1407,8 +1411,8 @@
               </div>
               <div class="group-tab-name">${escapeHtml(grp.name)}</div>
               <div class="group-tab-meta tabular-nums">
-                <span>Iuran ${formatRupiah(m.iuran)}</span>
-                <span>Aku ${escapeHtml(turnsLabel)} (${m.myTurnRounds.length}x)</span>
+                <span>Bayar ${formatRupiah(m.effectiveIuran)}</span>
+                <span>Aku ${escapeHtml(turnsLabel)} (${m.myTurnRounds.length} slot)</span>
               </div>
             </button>
           `;
@@ -1479,8 +1483,8 @@
           <div class="summary-grid" style="margin-top:14px;">
             <div class="stat-card" style="box-shadow:none;background:var(--bg-soft);">
               <span class="stat-label">Iuran &amp; Pot</span>
-              <div class="stat-value tabular-nums" style="font-size:19px;">${formatRupiah(m.iuran)}</div>
-              <span class="stat-sub tabular-nums">Pot ${formatRupiah(m.potAmount)}/x (${m.wonTurnsSoFar.length}/${m.myTurnRounds.length} didapat)</span>
+              <div class="stat-value tabular-nums" style="font-size:19px;">${formatRupiah(m.effectiveIuran)}</div>
+              <span class="stat-sub tabular-nums">${m.myTurnRounds.length} slot × ${formatRupiah(m.iuran)} • Pot ${formatRupiah(m.potAmount)}/x</span>
             </div>
 
             <div class="stat-card" style="box-shadow:none;background:var(--success-soft);border-color:var(--success-border);">
@@ -1578,13 +1582,13 @@
                       rowClass = 'row-win';
                     } else if (isBeforeFirstTurn) {
                       statusChip = `<span class="chip chip-success">Saldo</span>`;
-                      nominalCell = `<span class="text-success tabular-nums" style="font-weight:700;">${formatRupiah(m.iuran, { withSign: true })}</span>`;
+                      nominalCell = `<span class="text-success tabular-nums" style="font-weight:700;">${formatRupiah(m.effectiveIuran, { withSign: true })}</span>`;
                     } else if (p.paidByMe) {
                       statusChip = `<span class="chip chip-success">Lunas</span>`;
-                      nominalCell = `<span class="text-success tabular-nums strike" style="font-weight:700;">${formatRupiah(-m.iuran)}</span>`;
+                      nominalCell = `<span class="text-success tabular-nums strike" style="font-weight:700;">${formatRupiah(-m.effectiveIuran)}</span>`;
                     } else {
                       statusChip = `<span class="chip chip-danger">Bon</span>`;
-                      nominalCell = `<span class="text-danger tabular-nums" style="font-weight:800;">${formatRupiah(-m.iuran)}</span>`;
+                      nominalCell = `<span class="text-danger tabular-nums" style="font-weight:800;">${formatRupiah(-m.effectiveIuran)}</span>`;
                     }
 
                     const displayName = p.isMe || isMyTurn ? `${p.name} (Aku)` : p.name;
