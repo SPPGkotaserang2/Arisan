@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -890,6 +891,29 @@
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    /**
+     * Mengubah input teks seperti "7, 8" atau "4 7 9" menjadi array angka unik terurut [7, 8]
+     */
+    function parseMyTurnRoundsInput(rawInput, totalRounds) {
+      const maxR = Math.max(1, Number(totalRounds) || 1);
+      let nums = [];
+
+      if (Array.isArray(rawInput)) {
+        nums = rawInput.map((v) => Number(v));
+      } else if (typeof rawInput === 'string') {
+        const matches = rawInput.match(/\d+/g) || [];
+        nums = matches.map((v) => Number(v));
+      } else if (typeof rawInput === 'number') {
+        nums = [rawInput];
+      }
+
+      const validUnique = Array.from(
+        new Set(nums.filter((n) => Number.isInteger(n) && n >= 1 && n <= maxR))
+      ).sort((a, b) => a - b);
+
+      return validUnique.length > 0 ? validUnique : [1];
+    }
+
     /* =====================================================================
        NORMALISASI & DATA BAWAAN ("ARISAN CERIA 2 JUTA")
        ===================================================================== */
@@ -919,12 +943,24 @@
       });
 
       const totalRounds = Math.max(2, participants.length || 2);
-      const myTurnRound = Math.min(Math.max(1, Number(rawGroup.myTurnRound) || 1), totalRounds);
+
+      // Dukungan multi-giliran `myTurnRounds` dengan kompatibilitas mundur `myTurnRound`
+      let myTurnRounds = [];
+      if (Array.isArray(rawGroup.myTurnRounds) && rawGroup.myTurnRounds.length > 0) {
+        myTurnRounds = parseMyTurnRoundsInput(rawGroup.myTurnRounds, totalRounds);
+      } else if (rawGroup.myTurnRound !== undefined && rawGroup.myTurnRound !== null) {
+        myTurnRounds = parseMyTurnRoundsInput([Number(rawGroup.myTurnRound) || 1], totalRounds);
+      } else {
+        const flagged = participants.filter((p) => p.isMe).map((p) => p.round);
+        myTurnRounds = parseMyTurnRoundsInput(flagged.length > 0 ? flagged : [1], totalRounds);
+      }
+
+      const myTurnRound = myTurnRounds[0];
       const currentRound = Math.min(Math.max(0, Number(rawGroup.currentRound) ?? 0), totalRounds);
 
       participants.forEach((p, idx) => {
         p.round = idx + 1;
-        p.isMe = p.round === myTurnRound;
+        p.isMe = myTurnRounds.includes(p.round);
       });
 
       return {
@@ -936,6 +972,7 @@
         contributionAmount: Math.max(0, Number(rawGroup.contributionAmount) || 0),
         potMode: rawGroup.potMode === 'custom' ? 'custom' : 'auto',
         customPotAmount: Math.max(0, Number(rawGroup.customPotAmount) || 0),
+        myTurnRounds,
         myTurnRound,
         currentRound,
         participants,
@@ -1004,6 +1041,7 @@
             contributionAmount: 200000,
             potMode: 'auto',
             customPotAmount: 2000000,
+            myTurnRounds: [4],
             myTurnRound: 4,
             currentRound: 4,
             participants: ceriaParticipants,
@@ -1017,6 +1055,7 @@
             contributionAmount: 500000,
             potMode: 'auto',
             customPotAmount: 4000000,
+            myTurnRounds: [7],
             myTurnRound: 7,
             currentRound: 3,
             participants: emasParticipants,
@@ -1030,6 +1069,7 @@
             contributionAmount: 100000,
             potMode: 'auto',
             customPotAmount: 600000,
+            myTurnRounds: [2],
             myTurnRound: 2,
             currentRound: 4,
             participants: mingguanParticipants,
@@ -1118,7 +1158,7 @@
     let appState = loadState();
 
     /* =====================================================================
-       PERHITUNGAN SALDO SEBELUM DAPAT & BON KEWAJIBAN
+       PERHITUNGAN SALDO SEBELUM DAPAT & BON KEWAJIBAN (MULTI-GILIRAN)
        ===================================================================== */
     function calculateGroupMetrics(group) {
       const rounds = Array.isArray(group.participants) ? group.participants : [];
@@ -1129,14 +1169,27 @@
           ? Number(group.customPotAmount)
           : iuran * totalRounds;
 
-      const myTurn = Math.min(Math.max(1, Number(group.myTurnRound) || 1), Math.max(1, totalRounds));
+      const myTurnRounds = parseMyTurnRoundsInput(
+        Array.isArray(group.myTurnRounds) && group.myTurnRounds.length > 0
+          ? group.myTurnRounds
+          : [Number(group.myTurnRound) || 1],
+        totalRounds
+      );
+      const firstMyTurn = myTurnRounds[0];
       const currRound = Math.min(Math.max(0, Number(group.currentRound) ?? 0), totalRounds);
-      const hasWonByCurrentRound = currRound >= myTurn;
 
-      const myParticipant = rounds.find((p) => p.round === myTurn) || null;
-      const myWinDate = myParticipant ? myParticipant.winDate : '';
+      const wonTurnsSoFar = myTurnRounds.filter((r) => r <= currRound);
+      const hasWonByCurrentRound = wonTurnsSoFar.length > 0;
+      const totalPotWon = wonTurnsSoFar.length * potAmount;
 
-      const roundsBeforeMyTurn = rounds.filter((p) => p.round < myTurn);
+      const myWinDates = myTurnRounds.map((turnNum) => {
+        const found = rounds.find((p) => p.round === turnNum);
+        return found && isValidIsoDate(found.winDate) ? formatShortDate(found.winDate) : '-';
+      });
+      const myWinDateSummary = myWinDates.join(', ');
+
+      // Putaran sebelum giliran Aku paling awal dihitung sebagai Saldo Sebelum Dapat
+      const roundsBeforeMyTurn = rounds.filter((p) => p.round < firstMyTurn);
       const countRoundsBeforeMyTurn = roundsBeforeMyTurn.length;
       const activeRoundsBeforeTurn = hasWonByCurrentRound
         ? countRoundsBeforeMyTurn
@@ -1145,33 +1198,41 @@
       const preWinBalance = activeRoundsBeforeTurn * iuran;
       const maxPreWinBalance = countRoundsBeforeMyTurn * iuran;
 
-      const roundsAfterMyTurn = rounds.filter((p) => p.round > myTurn);
-      const totalRoundsAfterMyTurn = roundsAfterMyTurn.length;
-      const initialBonAfterWin = totalRoundsAfterMyTurn * iuran;
+      // Putaran yang BUKAN giliran Aku dan berada setelah firstMyTurn dihitung sebagai Bon Kewajiban
+      const roundsAfterFirstWin = rounds.filter(
+        (p) => p.round > firstMyTurn && !myTurnRounds.includes(p.round)
+      );
+      const totalRoundsAfterFirstWin = roundsAfterFirstWin.length;
+      const initialBonAfterWin = totalRoundsAfterFirstWin * iuran;
 
-      const paidRoundsAfterMyTurn = roundsAfterMyTurn.filter((p) => Boolean(p.paidByMe)).length;
-      const unpaidRoundsAfterMyTurn = Math.max(0, totalRoundsAfterMyTurn - paidRoundsAfterMyTurn);
-      const paidBonAmount = paidRoundsAfterMyTurn * iuran;
+      const paidRoundsAfterFirstWin = roundsAfterFirstWin.filter((p) => Boolean(p.paidByMe)).length;
+      const unpaidRoundsAfterFirstWin = Math.max(0, totalRoundsAfterFirstWin - paidRoundsAfterFirstWin);
+      const paidBonAmount = paidRoundsAfterFirstWin * iuran;
 
-      const projectedRemainingBon = unpaidRoundsAfterMyTurn * iuran;
+      const projectedRemainingBon = unpaidRoundsAfterFirstWin * iuran;
       const activeBonMinus = hasWonByCurrentRound ? -projectedRemainingBon : 0;
 
       return {
         totalRounds,
         iuran,
         potAmount,
-        myTurn,
+        myTurnRounds,
+        myTurn: firstMyTurn,
+        firstMyTurn,
+        wonTurnsSoFar,
+        totalPotWon,
         currRound,
         hasWonByCurrentRound,
-        myWinDate,
+        myWinDates,
+        myWinDateSummary,
         countRoundsBeforeMyTurn,
         activeRoundsBeforeTurn,
         preWinBalance,
         maxPreWinBalance,
-        totalRoundsAfterMyTurn,
+        totalRoundsAfterMyTurn: totalRoundsAfterFirstWin,
         initialBonAfterWin,
-        paidRoundsAfterMyTurn,
-        unpaidRoundsAfterMyTurn,
+        paidRoundsAfterMyTurn: paidRoundsAfterFirstWin,
+        unpaidRoundsAfterMyTurn: unpaidRoundsAfterFirstWin,
         paidBonAmount,
         projectedRemainingBon,
         activeBonMinus,
@@ -1235,7 +1296,7 @@
         totalPreWinBalance += m.preWinBalance;
         totalActiveBonMinus += m.activeBonMinus;
         totalProjectedRemainingBon += m.projectedRemainingBon;
-        if (m.hasWonByCurrentRound) totalPotWon += m.potAmount;
+        totalPotWon += m.totalPotWon;
         if (m.projectedRemainingBon > 0) activeBonCount += 1;
       });
 
@@ -1336,6 +1397,8 @@
               : `<span class="chip chip-success">Lunas</span>`
             : `<span class="chip chip-success tabular-nums">${formatRupiah(m.preWinBalance)}</span>`;
 
+          const turnsLabel = m.myTurnRounds.map((t) => `#${t}`).join(', ');
+
           return `
             <button type="button" data-group-id="${escapeHtml(grp.id)}" class="group-tab ${isActive ? 'active' : ''}">
               <div class="group-tab-top">
@@ -1345,7 +1408,7 @@
               <div class="group-tab-name">${escapeHtml(grp.name)}</div>
               <div class="group-tab-meta tabular-nums">
                 <span>Iuran ${formatRupiah(m.iuran)}</span>
-                <span>Aku #${m.myTurn}/${m.totalRounds}</span>
+                <span>Aku ${escapeHtml(turnsLabel)} (${m.myTurnRounds.length}x)</span>
               </div>
             </button>
           `;
@@ -1386,6 +1449,14 @@
           ? Math.min(100, Math.round((m.paidBonAmount / m.initialBonAfterWin) * 100))
           : 100;
 
+      const turnsBadgeText = m.myTurnRounds.map((t) => `#${t}`).join(', ');
+      const presetWinButtons = m.myTurnRounds
+        .map(
+          (t) =>
+            `<button type="button" data-preset="${t}" class="preset-btn ${m.currRound === t ? 'btn-primary' : 'btn-secondary'} btn-sm tabular-nums">Dapat (#${t})</button>`
+        )
+        .join('');
+
       workspace.innerHTML = `
         <div class="card">
           <div class="group-header">
@@ -1393,7 +1464,7 @@
               <div class="brand-badges">
                 <span class="chip chip-primary">${escapeHtml(group.category)}</span>
                 <span class="chip chip-neutral">${escapeHtml(group.periodLabel)}</span>
-                <span class="chip chip-warning tabular-nums">Giliran Aku #${m.myTurn} • Tgl ${escapeHtml(formatShortDate(m.myWinDate))}</span>
+                <span class="chip chip-warning tabular-nums">Giliran Aku (${m.myTurnRounds.length}x): ${escapeHtml(turnsBadgeText)} • Tgl ${escapeHtml(m.myWinDateSummary)}</span>
               </div>
               <h2 class="group-title">${escapeHtml(group.name)}</h2>
             </div>
@@ -1409,7 +1480,7 @@
             <div class="stat-card" style="box-shadow:none;background:var(--bg-soft);">
               <span class="stat-label">Iuran &amp; Pot</span>
               <div class="stat-value tabular-nums" style="font-size:19px;">${formatRupiah(m.iuran)}</div>
-              <span class="stat-sub tabular-nums">Pot ${formatRupiah(m.potAmount)} (${m.totalRounds} org)</span>
+              <span class="stat-sub tabular-nums">Pot ${formatRupiah(m.potAmount)}/x (${m.wonTurnsSoFar.length}/${m.myTurnRounds.length} didapat)</span>
             </div>
 
             <div class="stat-card" style="box-shadow:none;background:var(--success-soft);border-color:var(--success-border);">
@@ -1442,15 +1513,15 @@
                   Putaran Berjalan: <span class="text-primary">Ke-${m.currRound}</span> / ${m.totalRounds}
                 </label>
                 <span class="chip ${m.hasWonByCurrentRound ? 'chip-danger' : 'chip-success'}">
-                  ${m.hasWonByCurrentRound ? 'Sudah Dapat' : 'Belum Dapat'}
+                  ${m.hasWonByCurrentRound ? `Sudah Dapat (${m.wonTurnsSoFar.length}x)` : 'Belum Dapat'}
                 </span>
               </div>
               <input id="currentRoundRange" type="range" min="0" max="${m.totalRounds}" value="${m.currRound}" />
             </div>
 
             <div class="toolbar">
-              <button type="button" data-preset="${Math.max(0, m.myTurn - 1)}" class="preset-btn btn-secondary btn-sm tabular-nums">Sebelum (#${Math.max(0, m.myTurn - 1)})</button>
-              <button type="button" data-preset="${m.myTurn}" class="preset-btn btn-primary btn-sm tabular-nums">Dapat (#${m.myTurn})</button>
+              <button type="button" data-preset="${Math.max(0, m.firstMyTurn - 1)}" class="preset-btn btn-secondary btn-sm tabular-nums">Sebelum (#${Math.max(0, m.firstMyTurn - 1)})</button>
+              ${presetWinButtons}
               <button type="button" data-preset="${m.totalRounds}" class="preset-btn btn-secondary btn-sm tabular-nums">Akhir (#${m.totalRounds})</button>
             </div>
           </div>
@@ -1459,11 +1530,11 @@
             <span>
               ${
                 m.hasWonByCurrentRound
-                  ? `Saldo awal: <strong>${formatRupiah(m.preWinBalance)}</strong> • Pot: <strong>${formatRupiah(m.potAmount)}</strong> • Sisa bon: <strong class="text-danger">${formatRupiah(m.activeBonMinus)}</strong>`
-                  : `Saldo saat ini: <strong class="text-success">${formatRupiah(m.preWinBalance)}</strong> • Giliran Aku #${m.myTurn} (${escapeHtml(formatShortDate(m.myWinDate))})`
+                  ? `Saldo awal: <strong>${formatRupiah(m.preWinBalance)}</strong> • Pot didapat (${m.wonTurnsSoFar.length}x): <strong>${formatRupiah(m.totalPotWon)}</strong> • Sisa bon: <strong class="text-danger">${formatRupiah(m.activeBonMinus)}</strong>`
+                  : `Saldo saat ini: <strong class="text-success">${formatRupiah(m.preWinBalance)}</strong> • Giliran Aku: ${escapeHtml(turnsBadgeText)} (${escapeHtml(m.myWinDateSummary)})`
               }
             </span>
-            <span class="stat-sub">Tgl Dapat Aku: ${escapeHtml(formatShortDate(m.myWinDate))}</span>
+            <span class="stat-sub">Tgl Dapat Aku (${m.myTurnRounds.length}x): ${escapeHtml(m.myWinDateSummary)}</span>
           </div>
         </div>
 
@@ -1493,21 +1564,21 @@
               <tbody>
                 ${group.participants
                   .map((p) => {
-                    const isMyTurn = p.round === m.myTurn;
-                    const isBeforeMyTurn = p.round < m.myTurn;
-                    const isAfterMyTurn = p.round > m.myTurn;
+                    const isMyTurn = m.myTurnRounds.includes(p.round);
+                    const isBeforeFirstTurn = p.round < m.firstMyTurn;
+                    const isBonRound = p.round > m.firstMyTurn && !isMyTurn;
 
                     let statusChip = '';
                     let nominalCell = '';
                     let rowClass = '';
 
-                    if (isBeforeMyTurn) {
-                      statusChip = `<span class="chip chip-success">Saldo</span>`;
-                      nominalCell = `<span class="text-success tabular-nums" style="font-weight:700;">${formatRupiah(m.iuran, { withSign: true })}</span>`;
-                    } else if (isMyTurn) {
+                    if (isMyTurn) {
                       statusChip = `<span class="chip chip-primary">AKU DAPAT</span>`;
                       nominalCell = `<span class="text-primary tabular-nums" style="font-weight:800;">+${formatRupiah(m.potAmount)}</span>`;
                       rowClass = 'row-win';
+                    } else if (isBeforeFirstTurn) {
+                      statusChip = `<span class="chip chip-success">Saldo</span>`;
+                      nominalCell = `<span class="text-success tabular-nums" style="font-weight:700;">${formatRupiah(m.iuran, { withSign: true })}</span>`;
                     } else if (p.paidByMe) {
                       statusChip = `<span class="chip chip-success">Lunas</span>`;
                       nominalCell = `<span class="text-success tabular-nums strike" style="font-weight:700;">${formatRupiah(-m.iuran)}</span>`;
@@ -1535,7 +1606,7 @@
                         <td>${statusChip}</td>
                         <td>
                           ${
-                            p.paidByMe || isBeforeMyTurn
+                            p.paidByMe || isBeforeFirstTurn
                               ? `<input
                                   type="date"
                                   data-round="${p.round}"
@@ -1548,7 +1619,7 @@
                         </td>
                         <td class="no-print" style="text-align:center;">
                           ${
-                            isAfterMyTurn
+                            isBonRound
                               ? `<input
                                   type="checkbox"
                                   data-round="${p.round}"
@@ -1556,7 +1627,7 @@
                                   aria-label="Tandai putaran ${p.round} dibayar"
                                   class="bon-paid-checkbox"
                                 />`
-                              : `<span class="stat-sub">${isBeforeMyTurn ? 'Awal' : 'Dapat'}</span>`
+                              : `<span class="stat-sub">${isMyTurn ? 'Dapat' : 'Awal'}</span>`
                           }
                         </td>
                       </tr>
@@ -1689,8 +1760,15 @@
       if (btnMarkAll) {
         btnMarkAll.addEventListener('click', () => {
           const today = getTodayIsoDate();
+          const turns = parseMyTurnRoundsInput(
+            Array.isArray(group.myTurnRounds) && group.myTurnRounds.length > 0
+              ? group.myTurnRounds
+              : [Number(group.myTurnRound) || 1],
+            group.participants.length
+          );
+          const firstTurn = turns[0];
           group.participants.forEach((p) => {
-            if (p.round > group.myTurnRound) {
+            if (p.round > firstTurn && !turns.includes(p.round)) {
               p.paidByMe = true;
               if (!isValidIsoDate(p.paidDate)) {
                 p.paidDate = today;
@@ -1706,8 +1784,15 @@
       const btnResetBon = document.getElementById('btnResetBonPaid');
       if (btnResetBon) {
         btnResetBon.addEventListener('click', () => {
+          const turns = parseMyTurnRoundsInput(
+            Array.isArray(group.myTurnRounds) && group.myTurnRounds.length > 0
+              ? group.myTurnRounds
+              : [Number(group.myTurnRound) || 1],
+            group.participants.length
+          );
+          const firstTurn = turns[0];
           group.participants.forEach((p) => {
-            if (p.round > group.myTurnRound) {
+            if (p.round > firstTurn && !turns.includes(p.round)) {
               p.paidByMe = false;
               p.paidDate = '';
             }
@@ -1761,6 +1846,7 @@
               contributionAmount: 200000,
               potMode: 'auto',
               customPotAmount: 2000000,
+              myTurnRounds: [4],
               myTurnRound: 4,
               currentRound: 1,
               participants: Array.from({ length: 10 }, (_, idx) => {
@@ -1785,6 +1871,8 @@
           draft.potMode === 'custom' && Number(draft.customPotAmount) > 0
             ? Number(draft.customPotAmount)
             : (Number(draft.contributionAmount) || 0) * count;
+
+        const turnsText = draft.myTurnRounds.join(', ');
 
         openModal(`
           <form id="groupForm">
@@ -1833,8 +1921,9 @@
               </div>
 
               <div class="field">
-                <label for="fldMyTurn">Giliran "Aku" Dapat (#)</label>
-                <input id="fldMyTurn" type="number" min="1" max="${count}" value="${Math.min(Math.max(1, Number(draft.myTurnRound) || 1), count)}" class="tabular-nums" />
+                <label for="fldMyTurns">Giliran "Aku" Dapat (#)</label>
+                <input id="fldMyTurns" type="text" value="${escapeHtml(turnsText)}" placeholder="Contoh: 7, 8" class="tabular-nums" />
+                <span class="stat-sub">Bisa lebih dari 1, pisahkan koma (contoh: 7, 8)</span>
               </div>
 
               <div class="field">
@@ -1864,18 +1953,27 @@
               <div class="editor-list">
                 ${draft.participants
                   .map((p, idx) => {
-                    const isTurn = p.round === Number(draft.myTurnRound);
+                    const isTurn = draft.myTurnRounds.includes(p.round);
                     return `
-                      <div class="editor-row" style="${isTurn ? 'border-color:var(--primary);background:var(--primary-soft);' : ''}">
+                      <div class="editor-row" data-editor-row="${idx}" style="${isTurn ? 'border-color:var(--primary);background:var(--primary-soft);' : ''}">
                         <span class="tabular-nums" style="font-weight:800;font-size:12px;width:28px;">#${p.round}</span>
                         <input
                           type="text"
                           data-idx="${idx}"
                           value="${escapeHtml(p.name)}"
                           class="edit-p-name"
-                          style="flex:1 1 150px;"
+                          style="flex:1 1 130px;"
                         />
-                        ${isTurn ? `<span class="chip chip-primary">AKU</span>` : ''}
+                        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--primary);cursor:pointer;white-space:nowrap;">
+                          <input
+                            type="checkbox"
+                            data-idx="${idx}"
+                            data-round="${p.round}"
+                            ${isTurn ? 'checked' : ''}
+                            class="edit-p-is-me"
+                          />
+                          AKU
+                        </label>
                         <input
                           type="date"
                           data-idx="${idx}"
@@ -1896,14 +1994,14 @@
           </form>
         `);
 
-        const syncDraft = ({ rebuild = false, regenDates = false } = {}) => {
+        const syncDraft = ({ rebuild = false, regenDates = false, turnsSource = 'input' } = {}) => {
           const nameInp = document.getElementById('fldGroupName');
           const catSel = document.getElementById('fldGroupCategory');
           const perSel = document.getElementById('fldPeriodLabel');
           const startInp = document.getElementById('fldStartDate');
           const contribInp = document.getElementById('fldContribution');
           const countInp = document.getElementById('fldParticipantCount');
-          const turnInp = document.getElementById('fldMyTurn');
+          const turnsInp = document.getElementById('fldMyTurns');
           const currInp = document.getElementById('fldCurrentRound');
           const potModeSel = document.getElementById('fldPotMode');
           const customPotInp = document.getElementById('fldCustomPot');
@@ -1950,15 +2048,29 @@
             draft.participants = draft.participants.slice(0, nextCount);
           }
 
-          const rawTurn = turnInp ? Number(turnInp.value) || 1 : draft.myTurnRound;
-          draft.myTurnRound = Math.min(Math.max(1, rawTurn), nextCount);
+          // Sinkronisasi dua arah antara input teks dan checkbox AKU
+          if (turnsSource === 'checkbox') {
+            const checkedRounds = [];
+            document.querySelectorAll('.edit-p-is-me').forEach((cb) => {
+              if (cb.checked) checkedRounds.push(Number(cb.dataset.round));
+            });
+            draft.myTurnRounds = parseMyTurnRoundsInput(checkedRounds, nextCount);
+            if (turnsInp) {
+              turnsInp.value = draft.myTurnRounds.join(', ');
+            }
+          } else {
+            const rawTurns = turnsInp ? turnsInp.value : draft.myTurnRounds.join(', ');
+            draft.myTurnRounds = parseMyTurnRoundsInput(rawTurns, nextCount);
+          }
+
+          draft.myTurnRound = draft.myTurnRounds[0];
 
           const rawCurr = currInp ? Number(currInp.value) || 0 : draft.currentRound;
           draft.currentRound = Math.min(Math.max(0, rawCurr), nextCount);
 
           draft.participants.forEach((p, idx) => {
             p.round = idx + 1;
-            p.isMe = p.round === draft.myTurnRound;
+            p.isMe = draft.myTurnRounds.includes(p.round);
             if (p.isMe && /^Peserta \d+$/i.test(p.name)) {
               p.name = 'Aku';
             }
@@ -1974,12 +2086,24 @@
         document.getElementById('btnCancelForm').addEventListener('click', closeModal);
 
         document.getElementById('fldParticipantCount').addEventListener('change', () => syncDraft({ rebuild: true }));
-        document.getElementById('fldMyTurn').addEventListener('change', () => syncDraft({ rebuild: true }));
+        document.getElementById('fldMyTurns').addEventListener('change', () => syncDraft({ rebuild: true, turnsSource: 'input' }));
         document.getElementById('fldStartDate').addEventListener('change', () => syncDraft({ rebuild: true, regenDates: true }));
         document.getElementById('fldPeriodLabel').addEventListener('change', () => syncDraft({ rebuild: true, regenDates: true }));
         document.getElementById('btnAutoDates').addEventListener('click', () => {
           syncDraft({ rebuild: true, regenDates: true });
           showToast('Tanggal putaran diperbarui.', 'info');
+        });
+
+        document.querySelectorAll('.edit-p-is-me').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const checkedCount = document.querySelectorAll('.edit-p-is-me:checked').length;
+            if (checkedCount === 0) {
+              cb.checked = true;
+              showToast('Minimal pilih 1 giliran "Aku".', 'error');
+              return;
+            }
+            syncDraft({ rebuild: true, turnsSource: 'checkbox' });
+          });
         });
 
         document.getElementById('fldPotMode').addEventListener('change', (e) => {
@@ -1989,7 +2113,7 @@
 
         document.getElementById('groupForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          syncDraft({ rebuild: false });
+          syncDraft({ rebuild: false, turnsSource: 'input' });
 
           if (!draft.name) {
             showToast('Nama kelompok wajib diisi.', 'error');
@@ -2112,3 +2236,4 @@
   </script>
 </body>
 </html>
+```
