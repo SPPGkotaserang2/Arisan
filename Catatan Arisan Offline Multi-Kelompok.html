@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Arisan — Offline &amp; Multi-Kelompok</title>
+  <style>
+    /* =====================================================================
+       VARIABEL TEMA & RESET DASAR (100% OFFLINE READY)
+       ===================================================================== */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       HEADER & TATA LETAK UTAMA
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .chip-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .chip-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .chip-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .chip-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c7d2fe;
+    }
+
+    .chip-neutral {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      border-color: var(--border-light);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       TOMBOL & INPUT
+       ===================================================================== */
+    button, .btn-label {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+    }
+
+    button:active, .btn-label:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-light);
+    }
+
+    .btn-secondary:hover {
+      background: #eef2f7;
+    }
+
+    .btn-success-soft {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .btn-success-soft:hover {
+      background: #d1fae5;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       KONTEN & KARTU
+       ===================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-primary { color: var(--primary); }
+    .text-warning { color: var(--warning); }
+
+    /* =====================================================================
+       DAFTAR KELOMPOK (MULTI-KELOMPOK & MULTI-JENIS)
+       ===================================================================== */
+    .groups-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .group-tab {
+      flex: 0 0 245px;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .group-tab:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-soft);
+    }
+
+    .group-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+    }
+
+    .group-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .group-tab-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .group-tab-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .group-tab-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       DETAIL KELOMPOK AKTIF & PROGRESS BON
+       ===================================================================== */
+    .group-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .group-title {
+      margin: 6px 0 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .slider-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .slider-main {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .quick-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       TABEL JADWAL PUTARAN & TANGGAL
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-win {
+      background: #eef2ff;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.row-win:hover {
+      background: #e0e7ff;
+    }
+
+    .strike {
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    /* =====================================================================
+       MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .editor-list {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-soft);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .editor-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+
+    .toast-item {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-success {
+      background: #064e3b;
+      color: #ecfdf5;
+    }
+
+    .toast-error {
+      background: #7f1d1d;
+      color: #fef2f2;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-bottom: 24px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card, .stat-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+      input[type="date"] {
+        border: none;
+        padding: 0;
+        background: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Notifikasi Toast -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Modal Dinamis -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalBox" class="modal-box"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">Rp</div>
+        <div>
+          <h1 class="brand-title">Catatan Arisan</h1>
+          <div class="brand-badges">
+            <span class="chip chip-success">Offline Penuh</span>
+            <span id="saveStatusChip" class="chip chip-neutral">Tersimpan di Perangkat</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="toolbar" aria-label="Aksi Utama">
+        <button id="btnNewGroupTop" type="button" class="btn-primary">+ Kelompok</button>
+        <button id="btnExportJson" type="button" class="btn-secondary">Ekspor JSON</button>
+        <label for="importFileInput" class="btn-secondary btn-label">
+          <span>Impor JSON</span>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnPrintSummary" type="button" class="btn-secondary">Cetak</button>
+        <button id="btnResetSample" type="button" class="btn-secondary">Reset Contoh</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="container">
+    <!-- Ringkasan Seluruh Kelompok -->
+    <section aria-label="Ringkasan Seluruh Kelompok">
+      <div class="section-head">
+        <h2 class="section-title">Ringkasan Semua Kelompok</h2>
+        <span id="portfolioGroupCount" class="stat-sub tabular-nums">0 Kelompok</span>
+      </div>
+      <div id="portfolioSummaryCards" class="summary-grid"></div>
+    </section>
+
+    <!-- Daftar & Filter Multi-Kelompok / Multi-Jenis -->
+    <section class="card no-print" aria-label="Kelompok Arisan">
+      <div class="section-head">
+        <h2 class="section-title">Kelompok &amp; Jenis Arisan</h2>
+        <div class="toolbar">
+          <select id="categoryFilter" aria-label="Filter jenis arisan">
+            <option value="ALL">Semua Jenis</option>
+          </select>
+          <button id="btnAddGroupInline" type="button" class="btn-primary btn-sm">+ Tambah Kelompok</button>
+        </div>
+      </div>
+      <div id="groupTabsContainer" class="groups-bar"></div>
+    </section>
+
+    <!-- Area Kelompok Aktif -->
+    <section id="activeGroupWorkspace" aria-label="Detail Kelompok Aktif"></section>
+  </main>
+
+  <footer class="footer-note no-print">
+    Data tersimpan otomatis di perangkat (<code id="storageKeysLabel">localStorage</code>). Aman digunakan tanpa koneksi internet.
+  </footer>
+
+  <script>
+    /* =====================================================================
+       KONFIGURASI PENYIMPANAN GANDA DI PERANGKAT (OFFLINE SAFE)
+       ===================================================================== */
+    const STORAGE_PRIMARY_KEY = 'catatan_arisan_offline_v2_primary';
+    const STORAGE_BACKUP_KEY = 'catatan_arisan_offline_v2_backup';
+    const LEGACY_KEYS = ['catatan_arisan_pintar_v1', 'catatan_arisan_pintar_v1_backup'];
+
+    const CATEGORIES = [
+      'Arisan Uang',
+      'Arisan Barang / Emas',
+      'Arisan Mingguan',
+      'Arisan Bulanan',
+      'Arisan Keluarga / RT',
+      'Lainnya',
+    ];
+
+    const PERIODS = ['Bulanan', 'Mingguan', 'Harian'];
+
+    /* =====================================================================
+       UTILITAS TANGGAL, RUPIAH & KEAMANAN
+       ===================================================================== */
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isValidIsoDate(val) {
+      return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val);
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isValidIsoDate(isoDate)) return '-';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+      const label = months[(m - 1 + 12) % 12] || '';
+      return `${d} ${label} ${y}`;
+    }
+
+    function advanceDateByPeriod(baseIsoDate, stepIndex, periodLabel = 'Bulanan') {
+      const clean = isValidIsoDate(baseIsoDate) ? baseIsoDate : getTodayIsoDate();
+      const [y, m, d] = clean.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const steps = Math.max(0, Number(stepIndex) || 0);
+      const p = String(periodLabel || '').toLowerCase();
+
+      if (steps > 0) {
+        if (p.includes('minggu')) {
+          dt.setDate(dt.getDate() + steps * 7);
+        } else if (p.includes('hari')) {
+          dt.setDate(dt.getDate() + steps);
+        } else {
+          const targetMonth = dt.getMonth() + steps;
+          const targetDay = dt.getDate();
+          dt.setDate(1);
+          dt.setMonth(targetMonth);
+          const maxDays = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+          dt.setDate(Math.min(targetDay, maxDays));
+        }
+      }
+
+      const ry = dt.getFullYear();
+      const rm = String(dt.getMonth() + 1).padStart(2, '0');
+      const rd = String(dt.getDate()).padStart(2, '0');
+      return `${ry}-${rm}-${rd}`;
+    }
+
+    function formatRupiah(amount, options = {}) {
+      const { withSign = false } = options;
+      const num = Number.isFinite(amount) ? Math.round(amount) : 0;
+      const formattedAbs = Math.abs(num).toLocaleString('id-ID');
+
+      if (num < 0) return `-Rp${formattedAbs}`;
+      if (withSign && num > 0) return `+Rp${formattedAbs}`;
+      return `Rp${formattedAbs}`;
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function uid(prefix = 'grp') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    /* =====================================================================
+       NORMALISASI & DATA BAWAAN ("ARISAN CERIA 2 JUTA")
+       ===================================================================== */
+    function normalizeGroupRecord(rawGroup, fallbackStart = '2026-01-10') {
+      const startDate = isValidIsoDate(rawGroup.startDate) ? rawGroup.startDate : fallbackStart;
+      const periodLabel = rawGroup.periodLabel || 'Bulanan';
+      const rawParticipants = Array.isArray(rawGroup.participants) ? rawGroup.participants : [];
+
+      const participants = rawParticipants.map((p, idx) => {
+        const round = Number(p.round) || idx + 1;
+        const paidByMe = Boolean(p.paidByMe);
+        const winDate = isValidIsoDate(p.winDate)
+          ? p.winDate
+          : advanceDateByPeriod(startDate, idx, periodLabel);
+        const paidDate = paidByMe
+          ? (isValidIsoDate(p.paidDate) ? p.paidDate : winDate)
+          : (isValidIsoDate(p.paidDate) ? p.paidDate : '');
+
+        return {
+          round,
+          name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `Peserta ${round}`,
+          isMe: Boolean(p.isMe),
+          paidByMe,
+          winDate,
+          paidDate,
+        };
+      });
+
+      const totalRounds = Math.max(2, participants.length || 2);
+      const myTurnRound = Math.min(Math.max(1, Number(rawGroup.myTurnRound) || 1), totalRounds);
+      const currentRound = Math.min(Math.max(0, Number(rawGroup.currentRound) ?? 0), totalRounds);
+
+      participants.forEach((p, idx) => {
+        p.round = idx + 1;
+        p.isMe = p.round === myTurnRound;
+      });
+
+      return {
+        id: typeof rawGroup.id === 'string' && rawGroup.id ? rawGroup.id : uid('grp'),
+        name: typeof rawGroup.name === 'string' && rawGroup.name.trim() ? rawGroup.name.trim() : 'Kelompok Arisan',
+        category: typeof rawGroup.category === 'string' && rawGroup.category ? rawGroup.category : 'Arisan Uang',
+        periodLabel,
+        startDate,
+        contributionAmount: Math.max(0, Number(rawGroup.contributionAmount) || 0),
+        potMode: rawGroup.potMode === 'custom' ? 'custom' : 'auto',
+        customPotAmount: Math.max(0, Number(rawGroup.customPotAmount) || 0),
+        myTurnRound,
+        currentRound,
+        participants,
+      };
+    }
+
+    function createDefaultData() {
+      const startCeria = '2026-01-10';
+      const ceriaNames = ['A', 'B', 'C', 'Aku', 'D', 'E', 'F', 'G', 'H', 'I'];
+      const ceriaParticipants = ceriaNames.map((nm, idx) => {
+        const round = idx + 1;
+        const winDate = advanceDateByPeriod(startCeria, idx, 'Bulanan');
+        const isBeforeOrMyTurn = round <= 4;
+        return {
+          round,
+          name: nm,
+          isMe: round === 4,
+          paidByMe: isBeforeOrMyTurn,
+          winDate,
+          paidDate: isBeforeOrMyTurn ? winDate : '',
+        };
+      });
+
+      const startEmas = '2026-02-05';
+      const emasNames = ['Sari', 'Rudi', 'Tika', 'Bima', 'Nadia', 'Fajar', 'Aku', 'Lina'];
+      const emasParticipants = emasNames.map((nm, idx) => {
+        const round = idx + 1;
+        const winDate = advanceDateByPeriod(startEmas, idx, 'Bulanan');
+        const paidByMe = round <= 3;
+        return {
+          round,
+          name: nm,
+          isMe: round === 7,
+          paidByMe,
+          winDate,
+          paidDate: paidByMe ? winDate : '',
+        };
+      });
+
+      const startMingguan = '2026-03-07';
+      const mingguanNames = ['Doni', 'Aku', 'Maya', 'Yusuf', 'Citra', 'Agus'];
+      const mingguanParticipants = mingguanNames.map((nm, idx) => {
+        const round = idx + 1;
+        const winDate = advanceDateByPeriod(startMingguan, idx, 'Mingguan');
+        const paidByMe = round <= 4;
+        return {
+          round,
+          name: nm,
+          isMe: round === 2,
+          paidByMe,
+          winDate,
+          paidDate: paidByMe ? winDate : '',
+        };
+      });
+
+      return {
+        activeGroupId: 'grp_ceria_2jt',
+        selectedCategory: 'ALL',
+        groups: [
+          normalizeGroupRecord({
+            id: 'grp_ceria_2jt',
+            name: 'Arisan Ceria 2 Juta',
+            category: 'Arisan Uang',
+            periodLabel: 'Bulanan',
+            startDate: startCeria,
+            contributionAmount: 200000,
+            potMode: 'auto',
+            customPotAmount: 2000000,
+            myTurnRound: 4,
+            currentRound: 4,
+            participants: ceriaParticipants,
+          }),
+          normalizeGroupRecord({
+            id: 'grp_emas_4jt',
+            name: 'Arisan Emas 4 Juta',
+            category: 'Arisan Barang / Emas',
+            periodLabel: 'Bulanan',
+            startDate: startEmas,
+            contributionAmount: 500000,
+            potMode: 'auto',
+            customPotAmount: 4000000,
+            myTurnRound: 7,
+            currentRound: 3,
+            participants: emasParticipants,
+          }),
+          normalizeGroupRecord({
+            id: 'grp_cuan_mingguan',
+            name: 'Arisan Cuan Mingguan',
+            category: 'Arisan Mingguan',
+            periodLabel: 'Mingguan',
+            startDate: startMingguan,
+            contributionAmount: 100000,
+            potMode: 'auto',
+            customPotAmount: 600000,
+            myTurnRound: 2,
+            currentRound: 4,
+            participants: mingguanParticipants,
+          }),
+        ],
+      };
+    }
+
+    /* =====================================================================
+       PENYIMPANAN & PEMULIHAN OTOMATIS DI PERANGKAT
+       ===================================================================== */
+    function parseCandidateState(rawText) {
+      if (!rawText) return null;
+      const parsed = JSON.parse(rawText);
+      const source = parsed && parsed.data && Array.isArray(parsed.data.groups) ? parsed.data : parsed;
+      if (!source || !Array.isArray(source.groups) || source.groups.length === 0) {
+        return null;
+      }
+      const groups = source.groups.map((g) => normalizeGroupRecord(g));
+      const activeGroupId = groups.some((g) => g.id === source.activeGroupId)
+        ? source.activeGroupId
+        : groups[0].id;
+
+      return {
+        activeGroupId,
+        selectedCategory: typeof source.selectedCategory === 'string' ? source.selectedCategory : 'ALL',
+        groups,
+      };
+    }
+
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      window.localStorage.setItem(key, value);
+    }
+
+    function loadState() {
+      const candidateKeys = [STORAGE_PRIMARY_KEY, STORAGE_BACKUP_KEY, ...LEGACY_KEYS];
+      for (const k of candidateKeys) {
+        try {
+          const state = parseCandidateState(safeGetStorage(k));
+          if (state) {
+            saveState(state, { silent: true });
+            return state;
+          }
+        } catch (err) {
+          console.warn(`Gagal membaca kunci penyimpanan ${k}:`, err);
+        }
+      }
+
+      const initial = createDefaultData();
+      saveState(initial, { silent: true });
+      return initial;
+    }
+
+    function saveState(state, opts = {}) {
+      const { silent = false } = opts;
+      try {
+        const serialized = JSON.stringify(state);
+        safeSetStorage(STORAGE_PRIMARY_KEY, serialized);
+        safeSetStorage(STORAGE_BACKUP_KEY, serialized);
+        const chip = document.getElementById('saveStatusChip');
+        if (chip) {
+          chip.className = 'chip chip-success';
+          chip.textContent = 'Tersimpan di Perangkat';
+        }
+      } catch (err) {
+        console.error('Gagal menyimpan data ke perangkat:', err);
+        const chip = document.getElementById('saveStatusChip');
+        if (chip) {
+          chip.className = 'chip chip-danger';
+          chip.textContent = 'Gagal Simpan Lokal';
+        }
+        if (!silent) {
+          showToast('Penyimpanan perangkat penuh atau diblokir.', 'error');
+        }
+      }
+    }
+
+    let appState = loadState();
+
+    /* =====================================================================
+       PERHITUNGAN SALDO SEBELUM DAPAT & BON KEWAJIBAN
+       ===================================================================== */
+    function calculateGroupMetrics(group) {
+      const rounds = Array.isArray(group.participants) ? group.participants : [];
+      const totalRounds = rounds.length;
+      const iuran = Math.max(0, Number(group.contributionAmount) || 0);
+      const potAmount =
+        group.potMode === 'custom' && Number(group.customPotAmount) > 0
+          ? Number(group.customPotAmount)
+          : iuran * totalRounds;
+
+      const myTurn = Math.min(Math.max(1, Number(group.myTurnRound) || 1), Math.max(1, totalRounds));
+      const currRound = Math.min(Math.max(0, Number(group.currentRound) ?? 0), totalRounds);
+      const hasWonByCurrentRound = currRound >= myTurn;
+
+      const myParticipant = rounds.find((p) => p.round === myTurn) || null;
+      const myWinDate = myParticipant ? myParticipant.winDate : '';
+
+      const roundsBeforeMyTurn = rounds.filter((p) => p.round < myTurn);
+      const countRoundsBeforeMyTurn = roundsBeforeMyTurn.length;
+      const activeRoundsBeforeTurn = hasWonByCurrentRound
+        ? countRoundsBeforeMyTurn
+        : Math.min(currRound, countRoundsBeforeMyTurn);
+
+      const preWinBalance = activeRoundsBeforeTurn * iuran;
+      const maxPreWinBalance = countRoundsBeforeMyTurn * iuran;
+
+      const roundsAfterMyTurn = rounds.filter((p) => p.round > myTurn);
+      const totalRoundsAfterMyTurn = roundsAfterMyTurn.length;
+      const initialBonAfterWin = totalRoundsAfterMyTurn * iuran;
+
+      const paidRoundsAfterMyTurn = roundsAfterMyTurn.filter((p) => Boolean(p.paidByMe)).length;
+      const unpaidRoundsAfterMyTurn = Math.max(0, totalRoundsAfterMyTurn - paidRoundsAfterMyTurn);
+      const paidBonAmount = paidRoundsAfterMyTurn * iuran;
+
+      const projectedRemainingBon = unpaidRoundsAfterMyTurn * iuran;
+      const activeBonMinus = hasWonByCurrentRound ? -projectedRemainingBon : 0;
+
+      return {
+        totalRounds,
+        iuran,
+        potAmount,
+        myTurn,
+        currRound,
+        hasWonByCurrentRound,
+        myWinDate,
+        countRoundsBeforeMyTurn,
+        activeRoundsBeforeTurn,
+        preWinBalance,
+        maxPreWinBalance,
+        totalRoundsAfterMyTurn,
+        initialBonAfterWin,
+        paidRoundsAfterMyTurn,
+        unpaidRoundsAfterMyTurn,
+        paidBonAmount,
+        projectedRemainingBon,
+        activeBonMinus,
+      };
+    }
+
+    /* =====================================================================
+       TOAST & MODAL
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const el = document.createElement('div');
+      el.className = `toast-item ${type === 'success' ? 'toast-success' : type === 'error' ? 'toast-error' : ''}`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      backdrop.classList.add('hidden');
+      box.innerHTML = '';
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') {
+        closeModal();
+      }
+    });
+
+    /* =====================================================================
+       RENDER RINGKASAN PORTOFOLIO
+       ===================================================================== */
+    function renderPortfolioSummary() {
+      const container = document.getElementById('portfolioSummaryCards');
+      const countEl = document.getElementById('portfolioGroupCount');
+
+      let totalPreWinBalance = 0;
+      let totalActiveBonMinus = 0;
+      let totalProjectedRemainingBon = 0;
+      let totalPotWon = 0;
+      let activeBonCount = 0;
+
+      appState.groups.forEach((grp) => {
+        const m = calculateGroupMetrics(grp);
+        totalPreWinBalance += m.preWinBalance;
+        totalActiveBonMinus += m.activeBonMinus;
+        totalProjectedRemainingBon += m.projectedRemainingBon;
+        if (m.hasWonByCurrentRound) totalPotWon += m.potAmount;
+        if (m.projectedRemainingBon > 0) activeBonCount += 1;
+      });
+
+      countEl.textContent = `${appState.groups.length} Kelompok • ${activeBonCount} Sisa Bon`;
+
+      const cards = [
+        {
+          label: 'Saldo Sebelum Dapat',
+          value: formatRupiah(totalPreWinBalance, { withSign: totalPreWinBalance > 0 }),
+          sub: 'Tabungan sebelum giliran Aku',
+          colorClass: 'text-success',
+          chipClass: 'chip-success',
+          chipText: 'Saldo',
+        },
+        {
+          label: 'Bon Kewajiban Saat Ini',
+          value: formatRupiah(totalActiveBonMinus),
+          sub: totalActiveBonMinus < 0 ? 'Minus setelah dapat arisan' : 'Tidak ada bon aktif',
+          colorClass: totalActiveBonMinus < 0 ? 'text-danger' : '',
+          chipClass: totalActiveBonMinus < 0 ? 'chip-danger' : 'chip-neutral',
+          chipText: totalActiveBonMinus < 0 ? 'Minus' : 'Rp0',
+        },
+        {
+          label: 'Total Sisa Bon',
+          value: formatRupiah(-totalProjectedRemainingBon),
+          sub: 'Belum dilunasi seluruh kelompok',
+          colorClass: totalProjectedRemainingBon > 0 ? 'text-danger' : 'text-success',
+          chipClass: 'chip-warning',
+          chipText: 'Sisa',
+        },
+        {
+          label: 'Pot Sudah Diterima',
+          value: formatRupiah(totalPotWon),
+          sub: 'Giliran Aku sudah berjalan',
+          colorClass: 'text-primary',
+          chipClass: 'chip-primary',
+          chipText: 'Diterima',
+        },
+      ];
+
+      container.innerHTML = cards
+        .map(
+          (c) => `
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-label">${escapeHtml(c.label)}</span>
+              <span class="chip ${c.chipClass}">${escapeHtml(c.chipText)}</span>
+            </div>
+            <div class="stat-value tabular-nums ${c.colorClass}">${escapeHtml(c.value)}</div>
+            <div class="stat-sub">${escapeHtml(c.sub)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    /* =====================================================================
+       RENDER FILTER JENIS & DAFTAR KELOMPOK
+       ===================================================================== */
+    function renderGroupsBar() {
+      const filterEl = document.getElementById('categoryFilter');
+      const usedCategories = Array.from(new Set(appState.groups.map((g) => g.category).filter(Boolean)));
+      const allCategories = Array.from(new Set([...CATEGORIES, ...usedCategories]));
+
+      filterEl.innerHTML =
+        `<option value="ALL">Semua Jenis (${appState.groups.length})</option>` +
+        allCategories
+          .map((cat) => {
+            const count = appState.groups.filter((g) => g.category === cat).length;
+            return `<option value="${escapeHtml(cat)}" ${appState.selectedCategory === cat ? 'selected' : ''}>${escapeHtml(cat)} (${count})</option>`;
+          })
+          .join('');
+
+      const visibleGroups =
+        appState.selectedCategory === 'ALL'
+          ? appState.groups
+          : appState.groups.filter((g) => g.category === appState.selectedCategory);
+
+      const tabsEl = document.getElementById('groupTabsContainer');
+
+      if (visibleGroups.length === 0) {
+        tabsEl.innerHTML = `<div class="stat-sub">Belum ada kelompok pada jenis ini.</div>`;
+        return;
+      }
+
+      if (!visibleGroups.some((g) => g.id === appState.activeGroupId)) {
+        appState.activeGroupId = visibleGroups[0].id;
+        saveState(appState, { silent: true });
+      }
+
+      tabsEl.innerHTML = visibleGroups
+        .map((grp) => {
+          const isActive = grp.id === appState.activeGroupId;
+          const m = calculateGroupMetrics(grp);
+          const badge = m.hasWonByCurrentRound
+            ? m.projectedRemainingBon > 0
+              ? `<span class="chip chip-danger tabular-nums">${formatRupiah(m.activeBonMinus)}</span>`
+              : `<span class="chip chip-success">Lunas</span>`
+            : `<span class="chip chip-success tabular-nums">${formatRupiah(m.preWinBalance)}</span>`;
+
+          return `
+            <button type="button" data-group-id="${escapeHtml(grp.id)}" class="group-tab ${isActive ? 'active' : ''}">
+              <div class="group-tab-top">
+                <span class="group-tab-cat">${escapeHtml(grp.category)} • ${escapeHtml(grp.periodLabel)}</span>
+                ${badge}
+              </div>
+              <div class="group-tab-name">${escapeHtml(grp.name)}</div>
+              <div class="group-tab-meta tabular-nums">
+                <span>Iuran ${formatRupiah(m.iuran)}</span>
+                <span>Aku #${m.myTurn}/${m.totalRounds}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      tabsEl.querySelectorAll('.group-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.activeGroupId = btn.dataset.groupId;
+          saveState(appState, { silent: true });
+          renderAll();
+        });
+      });
+    }
+
+    /* =====================================================================
+       RENDER WORKSPACE KELOMPOK AKTIF & TABEL TANGGAL
+       ===================================================================== */
+    function renderActiveWorkspace() {
+      const workspace = document.getElementById('activeGroupWorkspace');
+      const group = appState.groups.find((g) => g.id === appState.activeGroupId) || appState.groups[0];
+
+      if (!group) {
+        workspace.innerHTML = `
+          <div class="card" style="text-align:center;">
+            <p class="stat-sub">Belum ada kelompok arisan.</p>
+            <button id="btnEmptyNew" type="button" class="btn-primary">+ Tambah Kelompok</button>
+          </div>
+        `;
+        const btnEmpty = document.getElementById('btnEmptyNew');
+        if (btnEmpty) btnEmpty.addEventListener('click', () => openGroupFormModal(null));
+        return;
+      }
+
+      const m = calculateGroupMetrics(group);
+      const bonPct =
+        m.initialBonAfterWin > 0
+          ? Math.min(100, Math.round((m.paidBonAmount / m.initialBonAfterWin) * 100))
+          : 100;
+
+      workspace.innerHTML = `
+        <div class="card">
+          <div class="group-header">
+            <div>
+              <div class="brand-badges">
+                <span class="chip chip-primary">${escapeHtml(group.category)}</span>
+                <span class="chip chip-neutral">${escapeHtml(group.periodLabel)}</span>
+                <span class="chip chip-warning tabular-nums">Giliran Aku #${m.myTurn} • Tgl ${escapeHtml(formatShortDate(m.myWinDate))}</span>
+              </div>
+              <h2 class="group-title">${escapeHtml(group.name)}</h2>
+            </div>
+
+            <div class="toolbar no-print">
+              <button id="btnEditGroup" type="button" class="btn-secondary btn-sm">Edit</button>
+              <button id="btnDuplicateGroup" type="button" class="btn-secondary btn-sm">Duplikasi</button>
+              <button id="btnDeleteGroup" type="button" class="btn-danger-soft btn-sm">Hapus</button>
+            </div>
+          </div>
+
+          <div class="summary-grid" style="margin-top:14px;">
+            <div class="stat-card" style="box-shadow:none;background:var(--bg-soft);">
+              <span class="stat-label">Iuran &amp; Pot</span>
+              <div class="stat-value tabular-nums" style="font-size:19px;">${formatRupiah(m.iuran)}</div>
+              <span class="stat-sub tabular-nums">Pot ${formatRupiah(m.potAmount)} (${m.totalRounds} org)</span>
+            </div>
+
+            <div class="stat-card" style="box-shadow:none;background:var(--success-soft);border-color:var(--success-border);">
+              <span class="stat-label text-success">Saldo Sebelum Dapat</span>
+              <div class="stat-value tabular-nums text-success" style="font-size:19px;">${formatRupiah(m.preWinBalance, { withSign: m.preWinBalance > 0 })}</div>
+              <span class="stat-sub tabular-nums">${m.activeRoundsBeforeTurn}/${m.countRoundsBeforeMyTurn} putaran awal</span>
+            </div>
+
+            <div class="stat-card" style="box-shadow:none;background:${m.activeBonMinus < 0 ? 'var(--danger-soft)' : 'var(--bg-soft)'};border-color:${m.activeBonMinus < 0 ? 'var(--danger-border)' : 'var(--border-light)'};">
+              <span class="stat-label ${m.activeBonMinus < 0 ? 'text-danger' : ''}">Bon Kewajiban</span>
+              <div class="stat-value tabular-nums ${m.activeBonMinus < 0 ? 'text-danger' : ''}" style="font-size:19px;">${formatRupiah(m.activeBonMinus)}</div>
+              <span class="stat-sub tabular-nums">${m.hasWonByCurrentRound ? `Sisa ${m.unpaidRoundsAfterMyTurn}/${m.totalRoundsAfterMyTurn} putaran` : `Proyeksi ${formatRupiah(-m.initialBonAfterWin)}`}</span>
+            </div>
+
+            <div class="stat-card" style="box-shadow:none;background:var(--primary-soft);border-color:#c7d2fe;">
+              <span class="stat-label text-primary">Lunas Bon</span>
+              <div class="stat-value tabular-nums text-primary" style="font-size:19px;">${bonPct}%</div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${bonPct}%;"></div>
+              </div>
+              <span class="stat-sub tabular-nums">${formatRupiah(m.paidBonAmount)} / ${formatRupiah(m.initialBonAfterWin)}</span>
+            </div>
+          </div>
+
+          <!-- Slider Putaran Berjalan -->
+          <div class="slider-box no-print">
+            <div class="slider-main">
+              <div class="slider-top">
+                <label for="currentRoundRange" class="tabular-nums">
+                  Putaran Berjalan: <span class="text-primary">Ke-${m.currRound}</span> / ${m.totalRounds}
+                </label>
+                <span class="chip ${m.hasWonByCurrentRound ? 'chip-danger' : 'chip-success'}">
+                  ${m.hasWonByCurrentRound ? 'Sudah Dapat' : 'Belum Dapat'}
+                </span>
+              </div>
+              <input id="currentRoundRange" type="range" min="0" max="${m.totalRounds}" value="${m.currRound}" />
+            </div>
+
+            <div class="toolbar">
+              <button type="button" data-preset="${Math.max(0, m.myTurn - 1)}" class="preset-btn btn-secondary btn-sm tabular-nums">Sebelum (#${Math.max(0, m.myTurn - 1)})</button>
+              <button type="button" data-preset="${m.myTurn}" class="preset-btn btn-primary btn-sm tabular-nums">Dapat (#${m.myTurn})</button>
+              <button type="button" data-preset="${m.totalRounds}" class="preset-btn btn-secondary btn-sm tabular-nums">Akhir (#${m.totalRounds})</button>
+            </div>
+          </div>
+
+          <div class="quick-strip tabular-nums">
+            <span>
+              ${
+                m.hasWonByCurrentRound
+                  ? `Saldo awal: <strong>${formatRupiah(m.preWinBalance)}</strong> • Pot: <strong>${formatRupiah(m.potAmount)}</strong> • Sisa bon: <strong class="text-danger">${formatRupiah(m.activeBonMinus)}</strong>`
+                  : `Saldo saat ini: <strong class="text-success">${formatRupiah(m.preWinBalance)}</strong> • Giliran Aku #${m.myTurn} (${escapeHtml(formatShortDate(m.myWinDate))})`
+              }
+            </span>
+            <span class="stat-sub">Tgl Dapat Aku: ${escapeHtml(formatShortDate(m.myWinDate))}</span>
+          </div>
+        </div>
+
+        <!-- Tabel Putaran, Tanggal Dapat & Tanggal Bayar -->
+        <div class="card" style="margin-top:16px;">
+          <div class="section-head">
+            <h3 class="section-title">Putaran, Tanggal Dapat &amp; Tanggal Bayar</h3>
+            <div class="toolbar no-print">
+              <button id="btnMarkAllBonPaid" type="button" class="btn-success-soft btn-sm">Lunaskan Semua Bon</button>
+              <button id="btnResetBonPaid" type="button" class="btn-secondary btn-sm">Reset Bayar Bon</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>Tgl Dapat</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                  <th>Tgl Bayar</th>
+                  <th class="no-print" style="text-align:center;">Bayar</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${group.participants
+                  .map((p) => {
+                    const isMyTurn = p.round === m.myTurn;
+                    const isBeforeMyTurn = p.round < m.myTurn;
+                    const isAfterMyTurn = p.round > m.myTurn;
+
+                    let statusChip = '';
+                    let nominalCell = '';
+                    let rowClass = '';
+
+                    if (isBeforeMyTurn) {
+                      statusChip = `<span class="chip chip-success">Saldo</span>`;
+                      nominalCell = `<span class="text-success tabular-nums" style="font-weight:700;">${formatRupiah(m.iuran, { withSign: true })}</span>`;
+                    } else if (isMyTurn) {
+                      statusChip = `<span class="chip chip-primary">AKU DAPAT</span>`;
+                      nominalCell = `<span class="text-primary tabular-nums" style="font-weight:800;">+${formatRupiah(m.potAmount)}</span>`;
+                      rowClass = 'row-win';
+                    } else if (p.paidByMe) {
+                      statusChip = `<span class="chip chip-success">Lunas</span>`;
+                      nominalCell = `<span class="text-success tabular-nums strike" style="font-weight:700;">${formatRupiah(-m.iuran)}</span>`;
+                    } else {
+                      statusChip = `<span class="chip chip-danger">Bon</span>`;
+                      nominalCell = `<span class="text-danger tabular-nums" style="font-weight:800;">${formatRupiah(-m.iuran)}</span>`;
+                    }
+
+                    const displayName = p.isMe || isMyTurn ? `${p.name} (Aku)` : p.name;
+
+                    return `
+                      <tr class="${rowClass}">
+                        <td class="tabular-nums" style="font-weight:700;">${p.round}</td>
+                        <td style="font-weight:700;">${escapeHtml(displayName)}</td>
+                        <td>
+                          <input
+                            type="date"
+                            data-round="${p.round}"
+                            value="${escapeHtml(p.winDate || '')}"
+                            aria-label="Tanggal dapat putaran ${p.round}"
+                            class="win-date-input tabular-nums"
+                          />
+                        </td>
+                        <td>${nominalCell}</td>
+                        <td>${statusChip}</td>
+                        <td>
+                          ${
+                            p.paidByMe || isBeforeMyTurn
+                              ? `<input
+                                  type="date"
+                                  data-round="${p.round}"
+                                  value="${escapeHtml(p.paidDate || '')}"
+                                  aria-label="Tanggal bayar putaran ${p.round}"
+                                  class="paid-date-input tabular-nums"
+                                />`
+                              : `<span class="stat-sub">-</span>`
+                          }
+                        </td>
+                        <td class="no-print" style="text-align:center;">
+                          ${
+                            isAfterMyTurn
+                              ? `<input
+                                  type="checkbox"
+                                  data-round="${p.round}"
+                                  ${p.paidByMe ? 'checked' : ''}
+                                  aria-label="Tandai putaran ${p.round} dibayar"
+                                  class="bon-paid-checkbox"
+                                />`
+                              : `<span class="stat-sub">${isBeforeMyTurn ? 'Awal' : 'Dapat'}</span>`
+                          }
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      bindWorkspaceEvents(group);
+    }
+
+    function bindWorkspaceEvents(group) {
+      const btnEdit = document.getElementById('btnEditGroup');
+      if (btnEdit) btnEdit.addEventListener('click', () => openGroupFormModal(group));
+
+      const btnDup = document.getElementById('btnDuplicateGroup');
+      if (btnDup) {
+        btnDup.addEventListener('click', () => {
+          const copy = normalizeGroupRecord(JSON.parse(JSON.stringify(group)), group.startDate);
+          copy.id = uid('grp');
+          copy.name = `${group.name} (Salinan)`;
+          appState.groups.push(copy);
+          appState.activeGroupId = copy.id;
+          saveState(appState);
+          renderAll();
+          showToast(`"${copy.name}" dibuat.`, 'success');
+        });
+      }
+
+      const btnDel = document.getElementById('btnDeleteGroup');
+      if (btnDel) {
+        btnDel.addEventListener('click', () => {
+          if (appState.groups.length <= 1) {
+            showToast('Minimal harus ada 1 kelompok.', 'error');
+            return;
+          }
+          openConfirmModal({
+            title: 'Hapus Kelompok?',
+            message: `Hapus "${group.name}" dari perangkat?`,
+            confirmText: 'Hapus',
+            onConfirm: () => {
+              appState.groups = appState.groups.filter((g) => g.id !== group.id);
+              appState.activeGroupId = appState.groups[0].id;
+              saveState(appState);
+              renderAll();
+              showToast('Kelompok dihapus.', 'info');
+            },
+          });
+        });
+      }
+
+      const rangeEl = document.getElementById('currentRoundRange');
+      if (rangeEl) {
+        rangeEl.addEventListener('input', (e) => {
+          group.currentRound = Number(e.target.value);
+          saveState(appState, { silent: true });
+          renderPortfolioSummary();
+          renderGroupsBar();
+          renderActiveWorkspace();
+        });
+      }
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          group.currentRound = Number(btn.dataset.preset);
+          saveState(appState);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.win-date-input').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const roundNum = Number(e.target.dataset.round);
+          const item = group.participants.find((p) => p.round === roundNum);
+          if (item) {
+            item.winDate = e.target.value;
+            saveState(appState);
+            renderActiveWorkspace();
+            showToast(`Tgl dapat #${roundNum} disimpan.`, 'success');
+          }
+        });
+      });
+
+      document.querySelectorAll('.paid-date-input').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const roundNum = Number(e.target.dataset.round);
+          const item = group.participants.find((p) => p.round === roundNum);
+          if (item) {
+            item.paidDate = e.target.value;
+            if (item.paidDate) {
+              item.paidByMe = true;
+            }
+            saveState(appState);
+            renderAll();
+            showToast(`Tgl bayar #${roundNum} disimpan.`, 'success');
+          }
+        });
+      });
+
+      document.querySelectorAll('.bon-paid-checkbox').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const roundNum = Number(e.target.dataset.round);
+          const item = group.participants.find((p) => p.round === roundNum);
+          if (item) {
+            item.paidByMe = Boolean(e.target.checked);
+            if (item.paidByMe) {
+              if (!isValidIsoDate(item.paidDate)) {
+                item.paidDate = getTodayIsoDate();
+              }
+            } else {
+              item.paidDate = '';
+            }
+            saveState(appState);
+            renderAll();
+            showToast(
+              item.paidByMe
+                ? `Putaran #${roundNum} lunas (${formatShortDate(item.paidDate)}).`
+                : `Status bayar #${roundNum} dibatalkan.`,
+              'success'
+            );
+          }
+        });
+      });
+
+      const btnMarkAll = document.getElementById('btnMarkAllBonPaid');
+      if (btnMarkAll) {
+        btnMarkAll.addEventListener('click', () => {
+          const today = getTodayIsoDate();
+          group.participants.forEach((p) => {
+            if (p.round > group.myTurnRound) {
+              p.paidByMe = true;
+              if (!isValidIsoDate(p.paidDate)) {
+                p.paidDate = today;
+              }
+            }
+          });
+          saveState(appState);
+          renderAll();
+          showToast('Semua bon ditandai lunas.', 'success');
+        });
+      }
+
+      const btnResetBon = document.getElementById('btnResetBonPaid');
+      if (btnResetBon) {
+        btnResetBon.addEventListener('click', () => {
+          group.participants.forEach((p) => {
+            if (p.round > group.myTurnRound) {
+              p.paidByMe = false;
+              p.paidDate = '';
+            }
+          });
+          saveState(appState);
+          renderAll();
+          showToast('Status bayar bon direset.', 'info');
+        });
+      }
+    }
+
+    /* =====================================================================
+       MODAL KONFIRMASI & FORM KELOMPOK
+       ===================================================================== */
+    function openConfirmModal({ title, message, confirmText = 'Ya', onConfirm }) {
+      openModal(`
+        <div>
+          <div class="modal-header">
+            <h3 class="modal-title">${escapeHtml(title)}</h3>
+            <button id="btnCloseConfirmX" type="button" class="btn-secondary btn-sm">✕</button>
+          </div>
+          <p class="stat-sub" style="font-size:14px;color:var(--text-main);">${escapeHtml(message)}</p>
+          <div class="modal-footer">
+            <button id="btnCancelConfirm" type="button" class="btn-secondary">Batal</button>
+            <button id="btnConfirmAction" type="button" class="btn-danger-soft">${escapeHtml(confirmText)}</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('btnCloseConfirmX').addEventListener('click', closeModal);
+      document.getElementById('btnCancelConfirm').addEventListener('click', closeModal);
+      document.getElementById('btnConfirmAction').addEventListener('click', () => {
+        closeModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+    }
+
+    function openGroupFormModal(existingGroup) {
+      const isEdit = Boolean(existingGroup);
+      const today = getTodayIsoDate();
+
+      const draft = existingGroup
+        ? normalizeGroupRecord(JSON.parse(JSON.stringify(existingGroup)), today)
+        : normalizeGroupRecord(
+            {
+              id: uid('grp'),
+              name: '',
+              category: 'Arisan Uang',
+              periodLabel: 'Bulanan',
+              startDate: today,
+              contributionAmount: 200000,
+              potMode: 'auto',
+              customPotAmount: 2000000,
+              myTurnRound: 4,
+              currentRound: 1,
+              participants: Array.from({ length: 10 }, (_, idx) => {
+                const r = idx + 1;
+                const d = advanceDateByPeriod(today, idx, 'Bulanan');
+                return {
+                  round: r,
+                  name: r === 4 ? 'Aku' : `Peserta ${r}`,
+                  isMe: r === 4,
+                  paidByMe: r < 4,
+                  winDate: d,
+                  paidDate: r < 4 ? d : '',
+                };
+              }),
+            },
+            today
+          );
+
+      const renderForm = () => {
+        const count = draft.participants.length;
+        const computedPot =
+          draft.potMode === 'custom' && Number(draft.customPotAmount) > 0
+            ? Number(draft.customPotAmount)
+            : (Number(draft.contributionAmount) || 0) * count;
+
+        openModal(`
+          <form id="groupForm">
+            <div class="modal-header">
+              <h3 class="modal-title">${isEdit ? 'Edit Kelompok' : 'Kelompok Arisan Baru'}</h3>
+              <button id="btnCloseFormX" type="button" class="btn-secondary btn-sm">✕</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field form-span-2">
+                <label for="fldGroupName">Nama Kelompok *</label>
+                <input id="fldGroupName" type="text" required value="${escapeHtml(draft.name)}" placeholder="Contoh: Arisan Ceria 2 Juta" />
+              </div>
+
+              <div class="field">
+                <label for="fldGroupCategory">Jenis Arisan</label>
+                <select id="fldGroupCategory">
+                  ${CATEGORIES.map(
+                    (cat) => `<option value="${escapeHtml(cat)}" ${draft.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fldPeriodLabel">Periode</label>
+                <select id="fldPeriodLabel">
+                  ${PERIODS.map(
+                    (per) => `<option value="${per}" ${draft.periodLabel === per ? 'selected' : ''}>${per}</option>`
+                  ).join('')}
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fldStartDate">Tanggal Mulai Putaran #1</label>
+                <input id="fldStartDate" type="date" value="${escapeHtml(draft.startDate)}" class="tabular-nums" />
+              </div>
+
+              <div class="field">
+                <label for="fldContribution">Iuran per Putaran (Rp) *</label>
+                <input id="fldContribution" type="number" min="0" step="1000" required value="${Number(draft.contributionAmount) || 0}" class="tabular-nums" />
+              </div>
+
+              <div class="field">
+                <label for="fldParticipantCount">Jumlah Peserta / Putaran</label>
+                <input id="fldParticipantCount" type="number" min="2" max="100" value="${count}" class="tabular-nums" />
+              </div>
+
+              <div class="field">
+                <label for="fldMyTurn">Giliran "Aku" Dapat (#)</label>
+                <input id="fldMyTurn" type="number" min="1" max="${count}" value="${Math.min(Math.max(1, Number(draft.myTurnRound) || 1), count)}" class="tabular-nums" />
+              </div>
+
+              <div class="field">
+                <label for="fldCurrentRound">Putaran Berjalan</label>
+                <input id="fldCurrentRound" type="number" min="0" max="${count}" value="${Math.min(Math.max(0, Number(draft.currentRound) ?? 0), count)}" class="tabular-nums" />
+              </div>
+
+              <div class="field">
+                <label for="fldPotMode">Nilai Pot</label>
+                <select id="fldPotMode">
+                  <option value="auto" ${draft.potMode !== 'custom' ? 'selected' : ''}>Otomatis (${formatRupiah((Number(draft.contributionAmount) || 0) * count)})</option>
+                  <option value="custom" ${draft.potMode === 'custom' ? 'selected' : ''}>Pot Khusus</option>
+                </select>
+              </div>
+
+              <div id="customPotField" class="field ${draft.potMode === 'custom' ? '' : 'hidden'}">
+                <label for="fldCustomPot">Nominal Pot Khusus (Rp)</label>
+                <input id="fldCustomPot" type="number" min="0" step="1000" value="${Number(draft.customPotAmount) || computedPot}" class="tabular-nums" />
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div class="section-head">
+                <span class="section-title">Nama &amp; Tanggal Dapat (${count})</span>
+                <button id="btnAutoDates" type="button" class="btn-secondary btn-sm">Susun Ulang Tanggal</button>
+              </div>
+              <div class="editor-list">
+                ${draft.participants
+                  .map((p, idx) => {
+                    const isTurn = p.round === Number(draft.myTurnRound);
+                    return `
+                      <div class="editor-row" style="${isTurn ? 'border-color:var(--primary);background:var(--primary-soft);' : ''}">
+                        <span class="tabular-nums" style="font-weight:800;font-size:12px;width:28px;">#${p.round}</span>
+                        <input
+                          type="text"
+                          data-idx="${idx}"
+                          value="${escapeHtml(p.name)}"
+                          class="edit-p-name"
+                          style="flex:1 1 150px;"
+                        />
+                        ${isTurn ? `<span class="chip chip-primary">AKU</span>` : ''}
+                        <input
+                          type="date"
+                          data-idx="${idx}"
+                          value="${escapeHtml(p.winDate || '')}"
+                          class="edit-p-date tabular-nums"
+                        />
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="btnCancelForm" type="button" class="btn-secondary">Batal</button>
+              <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+          </form>
+        `);
+
+        const syncDraft = ({ rebuild = false, regenDates = false } = {}) => {
+          const nameInp = document.getElementById('fldGroupName');
+          const catSel = document.getElementById('fldGroupCategory');
+          const perSel = document.getElementById('fldPeriodLabel');
+          const startInp = document.getElementById('fldStartDate');
+          const contribInp = document.getElementById('fldContribution');
+          const countInp = document.getElementById('fldParticipantCount');
+          const turnInp = document.getElementById('fldMyTurn');
+          const currInp = document.getElementById('fldCurrentRound');
+          const potModeSel = document.getElementById('fldPotMode');
+          const customPotInp = document.getElementById('fldCustomPot');
+
+          if (nameInp) draft.name = nameInp.value.trim();
+          if (catSel) draft.category = catSel.value;
+          if (perSel) draft.periodLabel = perSel.value;
+          if (startInp && isValidIsoDate(startInp.value)) draft.startDate = startInp.value;
+          if (contribInp) draft.contributionAmount = Math.max(0, Number(contribInp.value) || 0);
+          if (potModeSel) draft.potMode = potModeSel.value;
+          if (customPotInp) draft.customPotAmount = Math.max(0, Number(customPotInp.value) || 0);
+
+          document.querySelectorAll('.edit-p-name').forEach((el) => {
+            const i = Number(el.dataset.idx);
+            if (draft.participants[i]) {
+              draft.participants[i].name = el.value.trim() || `Peserta ${i + 1}`;
+            }
+          });
+
+          document.querySelectorAll('.edit-p-date').forEach((el) => {
+            const i = Number(el.dataset.idx);
+            if (draft.participants[i] && isValidIsoDate(el.value)) {
+              draft.participants[i].winDate = el.value;
+            }
+          });
+
+          let nextCount = draft.participants.length;
+          if (countInp) {
+            nextCount = Math.min(100, Math.max(2, Number(countInp.value) || 2));
+          }
+
+          if (nextCount > draft.participants.length) {
+            for (let r = draft.participants.length + 1; r <= nextCount; r++) {
+              draft.participants.push({
+                round: r,
+                name: `Peserta ${r}`,
+                isMe: false,
+                paidByMe: false,
+                winDate: advanceDateByPeriod(draft.startDate, r - 1, draft.periodLabel),
+                paidDate: '',
+              });
+            }
+          } else if (nextCount < draft.participants.length) {
+            draft.participants = draft.participants.slice(0, nextCount);
+          }
+
+          const rawTurn = turnInp ? Number(turnInp.value) || 1 : draft.myTurnRound;
+          draft.myTurnRound = Math.min(Math.max(1, rawTurn), nextCount);
+
+          const rawCurr = currInp ? Number(currInp.value) || 0 : draft.currentRound;
+          draft.currentRound = Math.min(Math.max(0, rawCurr), nextCount);
+
+          draft.participants.forEach((p, idx) => {
+            p.round = idx + 1;
+            p.isMe = p.round === draft.myTurnRound;
+            if (p.isMe && /^Peserta \d+$/i.test(p.name)) {
+              p.name = 'Aku';
+            }
+            if (regenDates || !isValidIsoDate(p.winDate)) {
+              p.winDate = advanceDateByPeriod(draft.startDate, idx, draft.periodLabel);
+            }
+          });
+
+          if (rebuild) renderForm();
+        };
+
+        document.getElementById('btnCloseFormX').addEventListener('click', closeModal);
+        document.getElementById('btnCancelForm').addEventListener('click', closeModal);
+
+        document.getElementById('fldParticipantCount').addEventListener('change', () => syncDraft({ rebuild: true }));
+        document.getElementById('fldMyTurn').addEventListener('change', () => syncDraft({ rebuild: true }));
+        document.getElementById('fldStartDate').addEventListener('change', () => syncDraft({ rebuild: true, regenDates: true }));
+        document.getElementById('fldPeriodLabel').addEventListener('change', () => syncDraft({ rebuild: true, regenDates: true }));
+        document.getElementById('btnAutoDates').addEventListener('click', () => {
+          syncDraft({ rebuild: true, regenDates: true });
+          showToast('Tanggal putaran diperbarui.', 'info');
+        });
+
+        document.getElementById('fldPotMode').addEventListener('change', (e) => {
+          const wrap = document.getElementById('customPotField');
+          if (wrap) wrap.classList.toggle('hidden', e.target.value !== 'custom');
+        });
+
+        document.getElementById('groupForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          syncDraft({ rebuild: false });
+
+          if (!draft.name) {
+            showToast('Nama kelompok wajib diisi.', 'error');
+            return;
+          }
+
+          const cleanGroup = normalizeGroupRecord(draft, today);
+          if (isEdit) {
+            const idx = appState.groups.findIndex((g) => g.id === existingGroup.id);
+            if (idx !== -1) appState.groups[idx] = cleanGroup;
+            appState.activeGroupId = cleanGroup.id;
+            showToast(`"${cleanGroup.name}" disimpan.`, 'success');
+          } else {
+            appState.groups.push(cleanGroup);
+            appState.activeGroupId = cleanGroup.id;
+            showToast(`"${cleanGroup.name}" ditambahkan.`, 'success');
+          }
+
+          saveState(appState);
+          closeModal();
+          renderAll();
+        });
+      };
+
+      renderForm();
+    }
+
+    /* =====================================================================
+       EKSPOR, IMPOR, CETAK & RESET
+       ===================================================================== */
+    function bindGlobalEvents() {
+      document.getElementById('btnNewGroupTop').addEventListener('click', () => openGroupFormModal(null));
+      document.getElementById('btnAddGroupInline').addEventListener('click', () => openGroupFormModal(null));
+
+      document.getElementById('categoryFilter').addEventListener('change', (e) => {
+        appState.selectedCategory = e.target.value;
+        saveState(appState, { silent: true });
+        renderGroupsBar();
+        renderActiveWorkspace();
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        try {
+          const payload = {
+            app: 'Catatan Arisan Offline',
+            exportedAt: new Date().toISOString(),
+            data: appState,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `catatan-arisan-${getTodayIsoDate()}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          showToast('File JSON berhasil diunduh.', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal mengekspor file JSON.', 'error');
+        }
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = parseCandidateState(String(ev.target.result || ''));
+            if (!imported) {
+              showToast('Format file JSON tidak valid.', 'error');
+              return;
+            }
+            appState = imported;
+            saveState(appState);
+            renderAll();
+            showToast(`Berhasil impor ${appState.groups.length} kelompok.`, 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('File JSON rusak.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnPrintSummary').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Reset ke Contoh Awal?',
+          message: 'Kembalikan ke contoh "Arisan Ceria 2 Juta" dan kelompok bawaan?',
+          confirmText: 'Reset',
+          onConfirm: () => {
+            appState = createDefaultData();
+            saveState(appState);
+            renderAll();
+            showToast('Dikembalikan ke contoh awal.', 'success');
+          },
+        });
+      });
+    }
+
+    function renderAll() {
+      renderPortfolioSummary();
+      renderGroupsBar();
+      renderActiveWorkspace();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindGlobalEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
